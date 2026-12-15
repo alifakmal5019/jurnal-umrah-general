@@ -1,0 +1,416 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b24"><link rel="manifest" href="manifest.json"><title>Jurnal Umrah</title><style>
+:root {
+  color-scheme: light;
+  --deep:#102b24;
+  --green:#1b4b3b;
+  --ink:#19372d;
+  --muted:#52665d;
+  --ground:#f5f3ea;
+  --paper:#fffdf7;
+  --line:#dfdfd2;
+  --sage:#e8eee4;
+  --gold:#eed5a1;
+  --bronze:#755525;
+  --serif:Georgia,"Times New Roman",serif;
+  font: 15px/1.5 system-ui,-apple-system,sans-serif;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+body { margin:0; background:var(--ground); color:var(--ink); }
+main { max-width:640px; margin:auto; padding:calc(12px + env(safe-area-inset-top)) clamp(13px,4vw,24px) calc(100px + env(safe-area-inset-bottom)); }
+.mast,.row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.mast { color:var(--bronze); border-bottom:1px solid #dcd8c9; padding:7px 2px 10px; margin-bottom:16px; font-size:.76rem; font-weight:700; letter-spacing:.1em; }
+.mast [lang=ar] { letter-spacing:normal; font-size:.92rem; }
+h1,h2 { font-family:var(--serif); font-weight:400; line-height:1.13; color:var(--deep); }
+h1 { font-size:clamp(1.95rem,6vw,2.65rem); margin:7px 0 9px; }
+h2 { font-size:1.5rem; margin:22px 0 10px; }
+h3 { font-size:1.1rem; margin:0 0 10px; }
+p { margin:8px 0; }
+small,.muted,.day-caption { color:var(--muted); font-size:.875rem; }
+.eyebrow { color:var(--bronze); font-size:.73rem; letter-spacing:.13em; font-weight:700; }
+
+body{isolation:isolate;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("./family-portrait.png") center 56% / min(100%, 780px) auto no-repeat;opacity:.20}
+.home-title h1{font:400 clamp(1.54rem,6.6vw,2.15rem)/1.18 var(--serif);letter-spacing:-.025em;color:var(--deep);margin:0 0 5px}
+.home-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0}
+.trip-heading{min-width:0;flex:1}
+.trip-heading h1,.trip-heading p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trip-heading p{margin:4px 0 0;color:var(--muted);font-size:.86rem}
+.home-title h1{margin:0;white-space:nowrap;font-size:clamp(20px,7vw,34px)}
+.home-title .duration-chip{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap;background:var(--paper);border:1px solid #dcd6c3;color:var(--green);font-size:.86rem;font-weight:600;border-radius:24px;padding:0 14px;min-height:44px}
+.duration-chip svg{width:15px;height:15px;color:var(--bronze)}
+.home-title .duration-chip:hover{background:var(--sage)}
+#duration-editor form{border:0;box-shadow:none;padding:0;margin:0;background:none}
+#duration-editor .field{margin:0}
+#duration-editor .apply{flex:1}
+#duration-editor .row{margin-top:10px}
+#duration-editor p{font-size:.91rem;line-height:1.5}
+#duration-editor small{display:block;line-height:1.5;color:var(--muted)}
+.mast{margin-bottom:13px}
+@media(orientation:landscape) and (max-height:580px){body::before{background-size:contain}}
+button,input,select,textarea { font:inherit; }
+button { color:inherit; cursor:pointer; background:var(--sage); border:1px solid transparent; border-radius:11px; min-height:44px; padding:9px 12px; font-weight:600; }
+button:active { background:#d8e5da; }
+:focus-visible { outline:2px solid #a96d1e; outline-offset:3px; }
+.primary,.on { background:var(--green); color:var(--paper); }
+.primary:active,.on:active { background:#2d6653; }
+.card,.tile,.link {
+  background:rgba(255,253,247,.64);
+  border:1px solid var(--line);
+  border-radius:15px;
+  box-shadow:0 2px 5px #203c3409;
+}
+.card { padding:16px; margin:12px 0; }
+.hero { margin-top:14px; text-align:start; color:var(--ink); padding:16px; }
+.hero-action { width:100%; display:block; font-weight:400; }
+.hero small:first-child { color:var(--bronze); font-size:.73rem; letter-spacing:.1em; font-weight:700; }
+.hero .row { margin-top:3px; }
+.hero .row>span:last-child,.status-pill { color:var(--green); padding:4px 9px; border-radius:999px; background:var(--sage); font-size:.79rem; font-weight:650; }
+.big { font:400 clamp(1.52rem,5vw,2.1rem)/1.18 var(--serif); }
+.quran-segments,.ibadah-segments { display:grid; gap:2px; grid-template-columns:repeat(30,minmax(0,1fr)); margin:10px 0 7px; }
+.ibadah-segments { gap:5px; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.quran-segments i,.ibadah-segments i { background:#e2e7de; height:6px; border-radius:4px; }
+.quran-segments .filled,.ibadah-segments .filled { background:#42765e; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.tile { display:flex; text-align:start; flex-direction:column; align-items:flex-start; gap:5px; padding:13px; min-width:0; overflow-wrap:anywhere; }
+.tile strong { font-weight:640; }
+.tile small { font-weight:400; font-size:.79rem; }
+svg { width:20px; height:20px; flex:none; }
+.tile svg,.zikr-link svg { width:34px; height:34px; padding:7px; border-radius:10px; background:var(--sage); color:var(--green); }
+.link { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin:8px 0; text-align:start; padding:11px 14px; }
+.link>span:last-child { color:var(--bronze); }
+.zikr-link span:first-of-type { flex:1; }
+.back { background:transparent; color:var(--green); padding-inline:0; }
+.field { display:block; width:100%; min-height:44px; padding:10px; margin:6px 0 14px; background:#fffefa; color:var(--ink); border:1px solid #c4cec3; border-radius:10px; font-size:16px; }
+textarea.field { min-height:102px; resize:vertical; }
+.check { display:flex; align-items:center; gap:10px; min-height:46px; border-bottom:1px solid #edede4; padding:8px 0; }
+.check + label:not(.check) { display:block; margin-top:14px; }
+input[type=checkbox] { flex:none; width:21px; height:21px; accent-color:var(--green); }
+.status-pill { display:inline-block; margin:0; }
+.arab { font-family:"Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif; font-size:clamp(1.55rem,6vw,1.95rem); line-height:1.95; color:var(--deep); text-align:right; direction:rtl; white-space:pre-line; }
+.day { gap:8px; border-bottom:1px solid #eaeae0; padding:8px 0; }
+.day:last-child { border:0; }
+.date-chip { display:inline-block; background:var(--sage); color:var(--green); border-radius:8px; padding:3px 7px; font-size:.82rem; }
+.day-caption { display:block; margin:3px 0 0; font-size:.72rem; }
+.wrap { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; }
+.wrap button { min-width:44px; padding-inline:5px; }
+.reading { padding-block:0; }
+.reading summary { display:flex; justify-content:space-between; align-items:center; gap:10px; list-style:none; cursor:pointer; min-height:44px; padding:12px 0; font-weight:650; }
+.reading summary::-webkit-details-marker { display:none; }
+.reading summary::after { content:""; width:8px; height:8px; border:solid var(--bronze); border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; margin-right:4px; }
+.reading[open] summary { border-bottom:1px solid var(--line); }
+.reading[open] summary::after { transform:rotate(225deg); }
+.reading[open] { padding-bottom:12px; }
+.reflection-card h3 { font:400 1.45rem var(--serif); color:var(--green); border-bottom:1px solid var(--line); padding-bottom:8px; }
+.zikr-card .arab { text-align:center; margin:4px 0 12px; }
+.zikr-tap { display:grid; justify-items:center; gap:6px; width:100%; padding:19px 10px; border-radius:17px; background:radial-gradient(ellipse at 50% 0,#356150,var(--deep)); touch-action:manipulation; }
+.zikr-tap output { font:400 clamp(2.7rem,12vw,4rem)/1.05 var(--serif); max-width:100%; overflow-wrap:anywhere; }
+.zikr-label { font-size:.75rem; color:var(--gold); letter-spacing:.12em; text-transform:uppercase; }
+.zikr-hint { font-size:.82rem; color:#e4ebe2; }
+.zikr-actions { display:flex; gap:8px; margin-top:10px; }
+.zikr-actions button { flex:1; }
+[aria-disabled=true] { opacity:.55; }
+.nav { position:fixed; inset:auto 0 0; z-index:5; display:flex; justify-content:center; gap:2px; padding:6px 6px calc(7px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); }
+.nav button { display:flex; align-items:center; flex-direction:column; justify-content:center; gap:4px; flex:1; min-width:0; max-width:116px; padding:4px 1px; background:transparent; color:var(--muted); line-height:1.15; font-size:clamp(.65rem,2.9vw,.77rem); overflow-wrap:anywhere; }
+.nav button.active { background:var(--sage); color:var(--deep); }
+.sectionline { border-top:1px solid var(--line); margin:14px 0; }
+.step { display:flex; align-items:flex-start; gap:9px; margin:9px 0; }
+.step b { flex:none; min-width:22px; text-align:center; background:var(--sage); border-radius:6px; }
+@media(max-width:330px) { .card { padding-inline:12px; } .reading { padding-inline:12px; } }
+ 
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 16px}
+.days button{padding:5px 0;background:var(--paper);border-color:var(--line);font-size:1rem;line-height:1.25}
+.days small{display:block;font-size:.71rem;font-weight:500;margin-bottom:3px}
+.days [aria-pressed=true]{background:var(--green);color:white}
+.days [aria-current=date]{outline:2px solid var(--bronze);outline-offset:-2px}
+.days .dots{display:flex;gap:2px;justify-content:center;margin:6px 0 2px}
+.dots i{width:4px;height:4px;background:currentColor;opacity:.21;border-radius:50%}
+.dots i.done{opacity:1}
+[aria-pressed=true] .dots{color:var(--gold)}
+.log.card{padding:0;overflow:hidden}
+.log header{padding:13px 16px;background:var(--green);color:var(--paper)}
+.log header small{color:var(--gold);letter-spacing:.1em}
+.log strong{font:normal 1.38rem var(--serif)}
+.log .check{padding:10px 16px;cursor:pointer;justify-content:space-between;min-height:50px}
+.log .check:has(:checked){background:var(--sage);color:var(--green);font-weight:600}
+.log .check input{margin:0}
+.log .row.extra{padding:13px 16px;border-bottom:1px solid var(--line)}
+.log .check small{display:block;color:var(--muted);font-weight:400}
+@media(max-width:350px){.days{gap:2px}.days .dots{gap:1px}}
+
+/* Journal checklists */
+.check,.log .check{position:relative;min-height:58px;padding:10px 15px;gap:13px;border:0;cursor:pointer;font-weight:500;transition:background-color .18s}
+.check+.check:before{content:"";position:absolute;inset:0 15px auto;height:1px;background:#88764425}
+.log .check+.check:before{left:62px}
+.check input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:25px;height:25px;margin:0;border:1.5px solid #b1b8a8;border-radius:9px;background:var(--paper);box-shadow:inset 0 1px 3px #2736210d;transition:background .2s,border-color .2s}
+.check input:after{content:"";width:6px;height:12px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .18s ease-out}
+.check input:checked{background:var(--green);border-color:var(--green);box-shadow:0 2px 5px #123b2d26}
+.check input:checked:after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.check input:focus-visible{outline:3px solid #aa7937;outline-offset:3px}
+.check:has(:checked),.log .check:has(:checked){background:linear-gradient(100deg,#e6efe6,#f4f7ef);color:var(--green);box-shadow:inset 3px 0 #47745e}
+.card>.check:not(.log *){border-radius:10px;padding-inline:10px}
+.log .check span{flex:1;min-width:0}
+.log .emblem{width:34px;height:34px;flex:none;padding:6px;border-radius:50%;color:#89662c;background:#f6efdf}
+.log :checked{accent-color:var(--green)}
+.log .check:has(:checked) .emblem{color:var(--green);background:#d4e5d8}
+.log header{background:linear-gradient(115deg,#12392f,#235743)}
+#ibadah-status{padding:4px 12px;border:1px solid #eed5a155;border-radius:24px;color:var(--gold);font-variant-numeric:tabular-nums}
+.log .row.extra{background:#f7f2e5;color:var(--green)}
+@media(hover:hover){.check:hover{background-color:#faf6ec}.check:hover input{border-color:#648371}}
+@media(prefers-reduced-motion:reduce){.check,.check input[type=checkbox],.check input:after{transition:none}}
+@media(forced-colors:active){.check input[type=checkbox]{appearance:auto}.check input:after{display:none}}
+
+.card,.tile,.link{border:1px solid #dedbc9;border-radius:19px;box-shadow:0 4px 15px #18382b07,0 1px 2px #553b1406}
+.tile svg,.zikr-link svg,.link>span:last-child{background:#f6efdf;color:#805e27;border-radius:50%;width:36px;height:36px;flex:none}
+.link>span:last-child{display:grid;place-items:center;font:24px var(--serif);width:29px;height:29px}
+.link{min-height:58px;font-weight:550;border-radius:15px}
+.tile strong,.reading summary{color:var(--green)}
+.nav{box-shadow:0 -5px 24px #173b3009;gap:4px}
+.nav button.active,.days [aria-pressed=true]{background:linear-gradient(120deg,#10392d,#245844);color:#fffdf7;border-radius:14px}
+.nav .active svg{color:var(--gold)}
+.field{background:#fcfaf2;border-color:#dedbc9;border-radius:13px;padding:12px;min-width:0}
+.field:focus{outline:2px solid #54816b;outline-offset:1px;background:white}
+.reflection-card h3,.plan-title{margin:-16px -16px 16px;padding:14px 16px;background:linear-gradient(115deg,#12392f,#235743);color:var(--paper);font:1.4rem var(--serif);border-radius:18px 18px 0 0}
+.reflection-card h3:before,.reading summary:before{content:"✧";color:var(--gold);margin-right:9px}
+.reading summary:before{color:var(--bronze);margin:0;font-size:21px}
+.reading summary:after{margin-left:auto}
+.reflection-card{padding:16px}
+.hero,.hero:active{position:relative;overflow:hidden;padding:20px;border:1px solid #345844;color:var(--paper);background:radial-gradient(ellipse at top right,#35684f,transparent 70%),linear-gradient(120deg,#102e26,#194c3a);box-shadow:0 7px 18px #143a2d1c}
+.hero:before,.keepsake:before{content:"";position:absolute;inset:5px;border:1px solid #e7cf913b;border-radius:14px;pointer-events:none}
+.hero small,.hero small:first-child{color:var(--gold);font-size:.74rem;font-weight:600;letter-spacing:.08em}
+.hero .score{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.hero .big{display:block;font-size:2.65rem;line-height:1.12;margin:5px 0}
+.hero .big span{font-size:1.18rem;color:#ede9d7}
+.hero .goal{font-size:.84rem;color:#e1ebdf;display:block}
+.dial{position:relative;display:grid;place-items:center;width:clamp(68px,21vw,88px);aspect-ratio:1;flex:none;font:1.23rem var(--serif);color:var(--gold)}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hero .quran-segments{margin:17px 0 0;gap:3px}
+.hero .quran-segments i{background:#ffffff32;height:5px}
+.hero .quran-segments .filled{background:var(--gold)}
+.plan.card{padding:0;overflow:hidden}
+.plan-title{margin:0;display:flex;align-items:center;justify-content:space-between}
+.plan-title small{color:var(--gold);font:500 .8rem system-ui}
+.plan .day{padding:11px 15px;gap:6px}
+.plan .date-chip{background:none;padding:0;font:1.18rem var(--serif)}
+.plan .day-caption{margin:1px 0 0;font-size:.78rem}
+.plan .wrap{gap:7px}
+.plan .wrap button{position:relative;background:#faf7ed;color:#624c29;border:1px solid #dfd6bc;border-radius:14px;font:600 1rem system-ui}
+.plan .wrap .on{background:var(--green);color:white;border-color:var(--green)}
+.plan .on:after{content:"✓";position:absolute;right:-4px;top:-4px;background:var(--gold);border-radius:50%;color:var(--deep);font:700 11px/16px system-ui;width:16px}
+.plan .complete{background:linear-gradient(110deg,#e6efe6,#f4f7ef);box-shadow:inset 3px 0 #47745e}
+.plan .today{box-shadow:inset 3px 0 #bf9346;background-color:#fff7df}
+.plan .reserve{background:#faf6ea;color:var(--bronze)}
+.keepsake{position:relative;padding:23px;background:linear-gradient(155deg,#fffdf7,#f8f1de);border-color:#c8ac71}
+.keepsake:before{border-color:#c8ac7166}
+.seal{text-align:center;color:var(--bronze);margin-bottom:20px}
+.seal svg{width:52px;height:52px;display:block;margin:0 auto 9px}
+.seal h3{font:1.65rem var(--serif);color:var(--green);margin:4px 0}
+.seal small{color:var(--bronze);font-size:.7rem;letter-spacing:.15em;font-weight:650}
+.keepsake .field{background:#fffdf7;margin-bottom:10px}
+@media(max-width:360px){.plan .day{padding:10px}.plan .wrap{gap:5px}.hero{padding:16px}.hero small:first-child{font-size:.66rem}}
+
+@media (hover:hover) and (pointer:fine){
+ .tile:hover,.link:hover,.reading:has(>summary:hover){background-color:#faf6ec;border-color:#c7bb98;box-shadow:0 4px 12px #18382b10}
+ .tile:hover svg,.link:hover svg,.link:hover>span:last-child{background-color:#e4eddf;color:var(--green)}
+ .reading summary:hover,.back:hover{color:var(--bronze)}
+ .nav button:not(.active):hover,.days button[aria-pressed=false]:hover,.plan .wrap button:not(.on):hover{background-color:#edf2e8;color:var(--green);border-color:#9bb29d}
+ .field:hover:not(:focus){border-color:#93aa96;background-color:#fffdf7}
+ button:where(:not([aria-disabled=true])):hover{filter:brightness(.98)}
+ .hero-action:hover,.zikr-tap:hover,.plan .wrap .on:hover,.nav button.active:hover,.days [aria-pressed=true]:hover{filter:brightness(1.08)}
+ .zikr-actions button:not([aria-disabled=true]):hover,.row>button:hover,.card>button:not([class]):hover{background-color:#dae8d8}
+}
+:is(button,summary):focus-visible{outline:2px solid #987335;outline-offset:2px}
+.nav button:focus-visible{outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+ button,.field,.reading,summary,.tile svg,.link svg,.link>span:last-child,.nav svg,.reading summary:after,.dots i{
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .2s ease,filter .18s ease,transform .18s ease-out}
+ @media(hover:hover) and (pointer:fine){
+ .tile:hover,.hero-action:hover{transform:translateY(-2px)}
+ .link:hover>span:last-child{transform:translateX(2px)}
+ .nav button:hover svg,.plan .wrap button:hover,.days button:hover{transform:translateY(-1px)}
+ }
+ button:where(:not([aria-disabled=true])):active,.plan .wrap button:active,.days button:active{transform:scale(.97);transition-duration:80ms}
+ .hero-action:active,.link:active,.zikr-tap:active{transform:scale(.987)}
+ .reading[open]>:not(summary){animation:reveal .2s ease-out}
+ @keyframes reveal{from{opacity:.55;transform:translateY(3px)}}
+}
+.apply{background:var(--green);color:white}.plan .day>div:first-child{flex-shrink:0}.plan .wrap{min-width:0}.days{max-height:235px;overflow-y:auto;padding:3px}
+.mast [lang=ar]{margin-left:auto}
+.gear,.dismiss{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--green);border-radius:50%}
+.gear{margin:-5px -6px -5px 0;background:radial-gradient(circle,var(--paper) 51%,#ded9c8 53%,transparent 56%)}
+.gear svg{width:20px;height:20px}
+.gear:hover,.dismiss:hover{background:var(--sage)}
+#options,#duration-editor{width:min(390px,calc(100% - 32px));padding:16px 20px 20px;background:var(--paper);color:var(--deep);border:1px solid #ddd6bf;border-radius:24px;box-shadow:0 18px 65px #102b2433}
+#options::backdrop,#duration-editor::backdrop{background:#102b2466;backdrop-filter:blur(4px)}
+#options h2,#duration-editor h2{font:normal 1.32rem var(--serif);margin:0}
+#options .dismiss,#duration-editor .dismiss{font:24px var(--serif);margin-right:-10px}
+#options .link{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:8px 0}
+#options .link:hover{color:var(--bronze)}
+#options .row{margin-bottom:10px}
+@media(max-width:360px){.home-title{gap:6px}.home-title .duration-chip{padding:0 10px;gap:5px;font-size:13px}}
+</style></head><body><main><header class="mast"><span>JURNAL • UMRAH</span><span lang="ar" dir="rtl">مكة • المدينة</span><button class="gear" aria-label="Persediaan dan sandaran" aria-haspopup="dialog" aria-controls="options" onclick="document.getElementById('options').showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.65 2.6 2.2 1.27 2.58-.73 2 3.46-1.93 1.87v3.06l1.93 1.87-2 3.46-2.58-.73-2.2 1.27L14 22h-4l-.65-2.6-2.2-1.27-2.58.73-2-3.46 1.93-1.87v-3.06L2.57 8.6l2-3.46 2.58.73 2.2-1.27Z"/><circle cx="12" cy="12" r="3.4"/></svg></button></header><dialog id="options" aria-labelledby="options-title" onclick="if(event.target===this)this.close()"><div><div class="row"><h2 id="options-title">Persediaan &amp; sandaran</h2><button class="dismiss" aria-label="Tutup" onclick="this.closest('dialog').close()">×</button></div><button class="link" onclick="go('home',2)">Tujuan perjalanan <span>›</span></button><button class="link" onclick="go('home',3)">Perjalanan saya <span>›</span></button><button class="link" onclick="go('home',20)">Tetapan &amp; sandaran <span>›</span></button></div></dialog><div id="app"></div></main><nav class="nav" id="nav" aria-label="Navigasi jurnal"></nav><script>
+
+const key='jurnal-umrah-general-v1';let s={duration:10,selected:0,j:{},ib:{},notes:{},checks:{},counts:{},zikr:{},name:'',phone:'',finishDate:'',finishPlace:''};try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}let tab='home',page=0,day=0;let dates,plan;
+function valid(n){return Number.isInteger(n)&&n>=1&&n<=365}
+function rebuild(){
+ if(!valid(s.duration))s.duration=10;
+ day=Number.isInteger(s.selected)?Math.max(0,Math.min(s.selected,s.duration-1)):0;
+ dates=Array.from({length:s.duration},(_,i)=>'Hari '+(i+1));
+ plan=dates.map(()=>[]);
+ for(let j=1;j<=30;j++)plan[Math.floor((j-1)*s.duration/30)].push(j);
+}
+rebuild();
+function changeDuration(n){
+ if(!valid(n))return;
+ s.duration=n;
+ rebuild();
+ s.selected=day;
+ save();
+ go('home');
+}
+function settings(compact=false){return `<form class="card" onsubmit="changeDuration(this.elements.duration.valueAsNumber);return false">
+ <label for="duration">${compact?'Bilangan hari':'Tempoh perjalanan (hari)'}</label>
+ <div class="row"><input class="field" style="width:45%" id="duration" name="duration" type="number" inputmode="numeric" min="1" max="365" required value="${s.duration}"><button class="apply">Simpan pelan</button></div>
+ <p class="muted">Pelan 30 juzuk dan rekod ibadah harian akan disesuaikan dengan tempoh ini.</p>
+ <small>Bacaan, solat dan catatan anda kekal disimpan. Jika tempoh dipendekkan, rekod hari selebihnya hanya disembunyikan.</small></form>`}
+const prayers=['Subuh','Zohor','Asar','Maghrib','Isyak','Sasaran Quran','Doa / zikir','Sedekah'];const titles={2:'Tujuan perjalanan',3:'Perjalanan saya',4:'Ihram & miqat',5:'Niat & talbiyah',6:'Tawaf',7:'Sa’i & tahallul',8:'Solat jenazah',9:'Doa Al-Quran • Keampunan',10:'Doa Al-Quran • Keluarga',11:'Doa As-Sunnah',12:'Sayyidul Istighfar',13:'Doa buat keluarga',14:'Doa buat kehidupan',18:'Rujukan & muhasabah'};const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function syncQuran(){
+ plan.forEach((group,d)=>{
+  s.ib[d+'-5']=group.length>0&&group.every(j=>!!s.j[j]);
+ });
+}
+function save(){syncQuran();try{localStorage.setItem(key,JSON.stringify(s))}catch(e){alert('Storan tidak tersedia. Eksport salinan catatan anda.')}}function set(k,v){s[k]=v;save()}function note(k,v){s.notes[k]=v;save()}function feedback(id,enter=false){
+ if(!globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches)return;
+ const el=document.getElementById(id);
+ if(!el?.animate)return;
+ el.animate([{transform:enter?'translateY(4px)':'scale(.95)',opacity:enter ? .78 : .86},{transform:'none',opacity:1}],{duration:enter?190:160,easing:'ease-out'});
+}
+function toggle(k,i){s[k][i]=!s[k][i];save();render();if(k==='j')feedback('juz-'+i)}function go(t,p=0){
+  const menu=document.getElementById('options');
+  if(menu.open)menu.close();
+  const changed=tab!==t||page!==p;
+  tab=t;
+  page=p;
+  render();
+  if(changed)feedback('app',true);
+  document.querySelector('#app h1')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}function count(){return Object.values(s.j).filter(Boolean).length}const paths={zikr:'<circle cx="12" cy="12" r="8"/><path d="M8 12h8m-4-4v8"/>',home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',quran:'<path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/>',guide:'<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/>',doa:'<path d="M20 5c-3-3-7-1-8 2-1-3-5-5-8-2-4 4 1 9 8 15 7-6 12-11 8-15z"/>',journal:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6"/>',check:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'};const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[k]}</svg>`;
+const prayer=(title,ar,ms,ref='')=>`<details class="card reading"><summary>${title}</summary><div class="arab" lang="ar" dir="rtl">${ar}</div><p>${ms}</p>${ref?`<small>${ref}</small>`:''}</details>`;const steps=a=>`<div class="card">${a.map((x,i)=>`<div class="step"><b>${i+1}</b><span>${x}</span></div>`).join('')}</div>`;
+const content={
+2:prayer('Kelebihan umrah','الْعُمْرَةُ إِلَى الْعُمْرَةِ كَفَّارَةٌ لِمَا بَيْنَهُمَا، وَالْحَجُّ الْمَبْرُورُ لَيْسَ لَهُ جَزَاءٌ إِلَّا الْجَنَّةُ','Umrah ke umrah berikutnya menghapus dosa antara keduanya; haji mabrur tiada balasan selain syurga.','Al-Bukhari dan Muslim')+steps(['Menyempurnakan umrah dengan ikhlas.','Khatam 30 juzuk Al-Quran.','Menjaga solat fardu dan akhlak.','Membanyakkan taubat, doa dan sedekah.']),
+3:'',
+4:steps(['Rukun: niat ihram, tawaf 7 pusingan, sa’i 7 perjalanan, bergunting atau bercukur, tertib.','Wajib: berniat di miqat atau sebelumnya dan menjaga larangan ihram.','Sebelum miqat: mandi, bersihkan diri, potong kuku jika perlu. Lelaki memakai dua helai kain ihram; wanita menutup aurat.'])+'<div class="card"><h3>Larangan selepas niat</h3><p>Memotong rambut atau kuku, wangian, buruan darat, akad nikah dan hubungan seksual. Lelaki: pakaian membentuk anggota dan menutup kepala. Wanita: niqab dan sarung tangan.</p><small>Rujuk mutawwif jika berlaku pelanggaran.</small></div>',
+5:prayer('Niat ihram umrah','نَوَيْتُ الْعُمْرَةَ وَأَحْرَمْتُ بِهَا لِلَّهِ تَعَالَى','Sahaja aku mengerjakan umrah dan aku berihram dengannya kerana Allah Taala. Niat di hati; lafaz membantu niat.')+prayer('Menyahut seruan','لَبَّيْكَ اللَّهُمَّ بِعُمْرَةٍ','Aku menyahut seruan-Mu, ya Allah, untuk umrah.')+prayer('Talbiyah','لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ\nلَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ\nإِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ\nلَا شَرِيكَ لَكَ','Aku menyahut panggilan-Mu, ya Allah. Tiada sekutu bagi-Mu. Segala pujian, nikmat dan kerajaan milik-Mu. Tiada sekutu bagi-Mu.','Al-Bukhari dan Muslim. Ulang hingga mula tawaf.'),
+6:steps(['Berwuduk, tutup aurat dan niat tawaf.','Mula di Hajar Aswad; Kaabah di kiri. Lelaki sunat idtiba’ dan ramal tiga pusingan awal jika mampu.','Tawaf di luar Hijir Ismail, tujuh pusingan. Jangan berebut menyentuh Hajar Aswad.','Tutup bahu selepas tawaf, solat sunat dua rakaat jika mampu dan minum Zamzam.'])+prayer('Di Hajar Aswad','اللَّهُ أَكْبَرُ','Allah Maha Besar.')+prayer('Antara Rukun Yamani dan Hajar Aswad','رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','Ya Tuhan kami, berilah kebaikan di dunia dan akhirat serta lindungi kami daripada azab neraka.','Al-Baqarah 2:201'),
+7:steps(['Mulakan di Safa, berakhir di Marwah. Safa → Marwah dikira satu perjalanan.','Lelaki sunat berlari anak antara lampu hijau jika mampu; wanita berjalan biasa.','Di Safa dan Marwah: menghadap kiblat, bertakbir, berzikir dan berdoa. Tiada doa khusus setiap perjalanan.'])+prayer('Ketika menghampiri Safa','إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ','Sesungguhnya Safa dan Marwah termasuk syiar Allah.','Al-Baqarah 2:158')+prayer('Mulakan di Safa','أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ','Aku mulakan dengan apa yang Allah mulakan.','Muslim')+'<div class="card"><h3>Tahallul</h3><p>Lelaki bercukur (lebih afdal) atau memendekkan rambut. Wanita menggunting rambut dengan menjaga aurat. Mazhab Syafie: minimum tiga helai. Selesai tahallul, larangan ihram tamat.</p></div>',
+8:steps(['Berdiri jika mampu, menghadap kiblat dan berniat mengikut imam. Tiada rukuk atau sujud.','Takbir pertama: Al-Fatihah.','Takbir kedua: Selawat ke atas Nabi.','Takbir ketiga: Doa untuk jenazah.','Takbir keempat: berdoa jika mahu, kemudian salam mengikut imam.'])+prayer('Jenazah lelaki','اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ','Ya Allah, ampunilah dia, rahmatilah dia, sejahterakanlah dia dan maafkanlah dia.','Muslim')+prayer('Jenazah wanita','اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا وَعَافِهَا وَاعْفُ عَنْهَا','Doa yang sama untuk jenazah wanita.'),
+9:prayer('Keampunan','رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ','Ya Tuhan kami, kami telah menzalimi diri sendiri. Jika Engkau tidak mengampuni dan merahmati kami, kami termasuk orang yang rugi.','Al-A’raf 7:23')+prayer('Doa Nabi Yunus','لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ','Tiada Tuhan selain Engkau. Maha Suci Engkau. Sesungguhnya aku termasuk orang yang zalim.','Al-Anbiya’ 21:87')+prayer('Keteguhan hati','رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ','Jangan pesongkan hati kami setelah Engkau memberi petunjuk; kurniakan rahmat-Mu. Sesungguhnya Engkaulah Maha Pemberi.','Ali ‘Imran 3:8'),
+10:prayer('Keluarga','رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا','Kurniakan kepada kami pasangan dan zuriat penyejuk mata, dan jadikan kami teladan bagi orang bertakwa.','Al-Furqan 25:74')+prayer('Ibu bapa','رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا','Ya Tuhanku, rahmatilah mereka sebagaimana mereka mendidikku ketika kecil.','Al-Isra’ 17:24')+prayer('Penerimaan amal','رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ','Ya Tuhan kami, terimalah amal kami. Sesungguhnya Engkau Maha Mendengar lagi Maha Mengetahui.','Al-Baqarah 2:127'),
+11:prayer('Keluar rumah / hotel','بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','Dengan nama Allah, aku bertawakal kepada Allah. Tiada daya dan kekuatan kecuali dengan Allah.','Abu Dawud dan al-Tirmizi')+prayer('Masuk masjid','اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ','Ya Allah, bukakanlah pintu rahmat-Mu untukku.','Muslim')+prayer('Keluar masjid','اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ','Ya Allah, aku memohon kurnia-Mu.','Muslim')+prayer('Taubat','رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ','Ya Tuhanku, ampunilah aku dan terimalah taubatku. Sesungguhnya Engkau Maha Penerima taubat lagi Maha Penyayang.','Abu Dawud dan al-Tirmizi'),
+12:prayer('Sayyidul Istighfar','اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ','Ya Allah, Engkaulah Tuhanku. Tiada Tuhan selain Engkau. Engkau menciptakanku dan aku hamba-Mu. Aku berpegang pada perjanjian dan janji-Mu semampuku. Aku berlindung kepada-Mu daripada keburukan perbuatanku. Aku mengakui nikmat-Mu kepadaku dan mengakui dosaku. Ampunilah aku, kerana tiada yang mengampuni dosa selain Engkau.','Al-Bukhari · Amalkan pagi dan petang.'),
+13:'<div class="card"><p>Ya Allah, ampunilah dosa-dosaku dan pasanganku. Satukan hati kami dalam iman, kasih sayang dan kesabaran. Jadikan rumah tangga kami tempat ketenangan dan kebaikan.</p><p>Ya Allah, peliharalah anak-anak kami. Kurniakan mereka kesihatan, akhlak mulia, ilmu bermanfaat dan kecintaan kepada Al-Quran. Jadikan kami ibu bapa yang sabar dan mampu mendidik mereka dengan baik.</p><p>Ya Allah, rahmatilah kedua-dua ibu bapa kami. Ampuni mereka, berkati usia dan rezeki mereka, serta balas segala pengorbanan mereka dengan kebaikan.</p></div>',
+14:'<div class="card"><p>Ya Allah, berkati ilmu dan pekerjaanku. Jadikan aku amanah, berilmu, sabar dan bermanfaat kepada orang lain. Kurniakan kebijaksanaan dalam setiap keputusan.</p><p>Ya Allah, lapangkan rezeki kami dengan rezeki halal dan berkat. Mudahkan kami melunaskan hutang, menjaga amanah dan membantu orang lain.</p><p>Ya Allah, kurniakan kesihatan, istiqamah dalam ibadah dan husnul khatimah. Jemputlah kami kembali ke Tanah Suci untuk menunaikan haji. Terimalah umrah dan bacaan Al-Quran kami.</p></div>',18:'<div class="card"><p>Panduan Poket Umrah – Hj Mohammed Farid Masri; Nota Kursus Tabung Haji 1447H; Al-Quran dan hadis seperti dinyatakan. Rujuk mutawwif bagi khilaf dan masalah khusus.</p></div>'};
+function hero(interactive=false){return `<${interactive?'button type="button" onclick="go(\'quran\')" class="card hero hero-action"':'div class="card hero"'}><span class="score"><span><small>MISI KHATAM AL-QURAN</small><span class="big">${count()} <span>/ 30 juzuk</span></span><span class="goal">${count()===30?'Alhamdulillah, khatam!':count()===0?'Mulakan bacaan':(30-count())+' juzuk lagi'}</span></span><span class="dial"><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="48" opacity=".5"/><circle cx="50" cy="50" r="42" stroke-width="5" opacity=".18"/><circle cx="50" cy="50" r="42" stroke-width="5" pathLength="30" stroke-dasharray="${count()} 30"/><circle cx="50" cy="50" r="35" stroke-dasharray="1 4"/></svg>${Math.round(count()/30*100)}%</span></span><span class="quran-segments" aria-hidden="true">${Array.from({length:30},(_,i)=>`<i class="${s.j[i+1]?'filled':''}"></i>`).join('')}</span></${interactive?'button':'div'}>`}function links(a){return a.map(i=>`<button class="link" onclick="go(tab,${i})">${titles[i]} <span>›</span></button>`).join('')}function field(k,label){return `<label>${label}<textarea class="field" oninput="note('${k}',this.value)">${esc(s.notes[k])}</textarea></label>`}function tile(t,k,title,sub,p=0){return `<button class="tile" onclick="go('${t}',${p})">${icon(k)}<strong>${title}</strong><small>${sub}</small></button>`}function heading(k,t,d){return `<div class="eyebrow muted">${k}</div><h1>${t}</h1><p class="muted">${d}</p>`}function prep(){return `<div class="card"><label>Nama pemilik<input class="field" value="${esc(s.name)}" oninput="set('name',this.value)"></label>${['Pasport dan visa','Tiket dan hotel','Insurans','Ubat peribadi','Ihram dan selipar','Al-Quran','Tempahan Raudhah (Nusuk)','Semak miqat dengan kru / mutawwif'].map((x,i)=>`<label class="check"><input type="checkbox" ${s.checks[i]?'checked':''} onchange="toggle('checks',${i})">${x}</label>`).join('')}<label>Telefon mutawwif<input class="field" type="tel" value="${esc(s.phone)}" oninput="set('phone',this.value)"></label></div>`}
+const zikrPhrases = [
+  ['bebas','Zikir bebas',''],
+  ['subhanallah','Subhanallah','سُبْحَانَ اللَّهِ'],
+  ['alhamdulillah','Alhamdulillah','الْحَمْدُ لِلَّهِ'],
+  ['allahuakbar','Allahu Akbar','اللَّهُ أَكْبَرُ'],
+  ['astaghfirullah','Astaghfirullah','أَسْتَغْفِرُ اللَّهَ']
+];
+let activeZikr = 'bebas';
+function zikrCount(){
+  const value = s.zikr?.[activeZikr];
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+function updateZikr(action){
+  const current = zikrCount();
+  if(action === 'reset' && (!current || !confirm('Set semula kiraan zikir ini?'))) return;
+  const value = action === 'reset' ? 0 : Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,current+action));
+  s.zikr = {...s.zikr,[activeZikr]:value};
+  save();
+  document.getElementById('zikr-count').textContent = value;
+  if(current!==value)feedback('zikr-count');
+  document.getElementById('zikr-minus').setAttribute('aria-disabled',String(!value));
+  document.getElementById('zikr-reset').setAttribute('aria-disabled',String(!value));
+}
+function selectZikr(key){
+  if(!zikrPhrases.some(([id])=>id===key)) return;
+  activeZikr = key;
+  render();
+  document.getElementById('zikr-choice').focus({preventScroll:true});
+}
+function zikrView(){
+  const phrase = zikrPhrases.find(([id])=>id===activeZikr);
+  const value = zikrCount();
+  return `<button class="back" onclick="go('doa')">‹ Doa</button><h1>Kaunter Zikir</h1>
+  <div class="card zikr-card">
+    <label for="zikr-choice">Pilih zikir</label>
+    <select class="field" id="zikr-choice" onchange="selectZikr(this.value)">
+      ${zikrPhrases.map(([id,label])=>`<option value="${id}" ${id===activeZikr?'selected':''}>${label}</option>`).join('')}
+    </select>
+    ${phrase[2]?`<p class="arab" lang="ar" dir="rtl">${phrase[2]}</p>`:''}
+    <button class="zikr-tap primary" type="button" onclick="updateZikr(1)" aria-label="Tambah satu zikir">
+      <span class="zikr-label">Kiraan zikir</span><output id="zikr-count" aria-live="polite">${value}</output><span class="zikr-hint"><span aria-hidden="true">+</span> Ketik untuk tambah</span>
+    </button>
+    <div class="zikr-actions">
+      <button type="button" id="zikr-minus" aria-disabled="${!value}" onclick="updateZikr(-1)">Tolak 1</button>
+      <button type="button" id="zikr-reset" aria-disabled="${!value}" onclick="updateZikr('reset')">Set semula</button>
+    </div>
+  </div>`;
+}
+function zikrLink(){
+  return `<button class="link zikr-link" onclick="go('doa',21)">${icon('zikr')}<span>Kaunter Zikir</span><span aria-hidden="true">›</span></button>`;
+}
+
+function marks(d){return prayers.slice(0,5).map((_,i)=>!!s.ib[d+'-'+i])}
+function total(d){return marks(d).filter(Boolean).length}
+function dots(d){return marks(d).map(v=>'<i class="'+(v?'done':'')+'"></i>').join('')}
+function dateLabel(d){return dates[d]+', '+total(d)+' daripada 5 solat ditanda'}
+function pickDay(d){day=d;s.selected=d;save();render();feedback('date'+day);document.getElementById('date'+day).focus({preventScroll:true})}
+function toggleIbadah(index,checked){
+ if(index===5)plan[day].forEach(j=>{s.j[j]=checked});
+ s.ib[day+'-'+index]=checked;save();
+ if(index>=5)return;
+ const b=document.getElementById('date'+day);
+ b.setAttribute('aria-label',dateLabel(day));
+ b.querySelector('.dots').innerHTML=dots(day);
+ document.getElementById('ibadah-status').textContent=total(day)+' / 5';feedback('ibadah-status');
+}
+function emblem(i){
+ const shapes=[
+ 'M2 17h20M5 20h14M6 17a6 6 0 0 1 12 0M12 3v4M3 8l2 2M21 8l-2 2',
+ 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ 'M3 16h18M6 20h12M7 16a6 6 0 1 1 10 0M12 2v2M3 6l2 2M21 6l-2 2',
+ 'M2 15h20M5 18h14M9 21h6M6 15a6 6 0 0 1 12 0M12 2v4m-3-3 3 3 3-3',
+ 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11ZM17 3v6m-3-3h6',
+ 'M12 7Q8 4 2 5v13q6-1 10 2 4-3 10-2V5q-6-1-10 2v13',
+ 'M15 15a7 7 0 1 1-10-10 7 7 0 0 1 10 10M15 15l3 3m0 0 4 1m-4-1 1 4m-1-4 3 3',
+ 'M2 14h4l4 2h4a2 2 0 0 0 0-4H9M2 19h4l7 2 9-6q0-3-3-2l-3 2M12 10C3 5 10 1 12 4c2-3 9 1 0 6Z'
+ ];
+ return '<svg class="emblem" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path '+(i===6?'stroke-dasharray="1 3" ':'')+'d="'+shapes[i]+'"/></svg>';
+}
+function dailyLog(){
+ const j=plan[day];
+ const row=i=>`<label class="check">${emblem(i)}<span>${prayers[i]}${i===5&&j.length?'<small>Juzuk '+j[0]+(j.length>1?' – '+j[j.length-1]:'')+'</small>':''}</span><input type="checkbox" ${s.ib[day+'-'+i]?'checked':''} onchange="toggleIbadah(${i},this.checked)"></label>`;
+ return `<div class="eyebrow muted">${s.duration} HARI</div><div class="row"><h1>Rekod Ibadah</h1></div>
+ <div class="days" role="group" aria-label="Hari dan rekod solat">${dates.map((d,i)=>`<button id="date${i}" onclick="pickDay(${i})" aria-pressed="${day===i}"  aria-label="${dateLabel(i)}"><small>Hari</small>${i+1}<span aria-hidden="true" class="dots">${dots(i)}</span></button>`).join('')}</div>
+ <section class="log card"><header class="row"><div><small>HARI ${day+1} / ${s.duration}</small><br><strong>Solat fardu</strong></div><b id="ibadah-status" role="status" aria-label="Solat ditanda">${total(day)} / 5</b></header>${[0,1,2,3,4].map(row).join('')}</section>
+ <section class="log card"><div class="row extra"><strong>Amalan lain</strong></div>${(j.length?row(5):'<p class="muted">Hari ulang kaji Al-Quran</p>')+row(6)+row(7)}</section>
+ <div class="card">${field('day'+day,'Catatan harian · '+dates[day])}</div>`
+}
+function tripHeading(){
+ const name=String(s.name??'').trim().replace(/\s+/g,' ');
+ const route=String(s.notes.route??'').trim().split(/[\r\n]/)[0].trim();
+ return `<div class="trip-heading"><h1>Umrah <bdi>${esc(name||'Saya')}</bdi></h1>${route?`<p dir="auto">${esc(route)}</p>`:''}</div>`;
+}
+function render(){let h='';if(page){h=`<button class="back" onclick="go(tab)">‹ Kembali</button><h1>${titles[page]||'Persediaan'}</h1>${content[page]||''}${page===13||page===14?field('doa'+page,'Doa tambahan'):page===2?field('intent','Niat dan harapan peribadi'):page===3?'<div class="card">'+field('route','Jadual perjalanan')+'<small>Baris pertama dipaparkan di halaman utama.</small>'+field('hotel','Penginapan')+'</div>'+prep():''}`;}else if(tab==='home'){h=`<header class="home-title">${tripHeading()}<button class="duration-chip" aria-label="Edit tempoh perjalanan, ${s.duration} hari" aria-haspopup="dialog" onclick="document.getElementById('duration-editor').showModal()">${s.duration} hari<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button></header><dialog id="duration-editor" aria-labelledby="duration-title" onclose="this.querySelector('form').reset()"><div class="row"><h2 id="duration-title">Tempoh perjalanan</h2><button class="dismiss" aria-label="Tutup" onclick="this.closest('dialog').close()">×</button></div>${settings(true)}</dialog>${hero(true)}<h2>Amalan & catatan</h2><div class="grid">${tile('journal','check','Rekod Ibadah','Semak amalan harian')}${tile('quran','quran','Al-Quran','Pelan 30 juzuk')}${tile('reflection','journal','Muhasabah','Catatan Makkah & Madinah')}${tile('doa','doa','Doa','Bacaan Arab & Melayu')}</div>${zikrLink()}`;}else if(tab==='quran'){h=heading('AL-QURAN','Misi khatam','30 juzuk · '+s.duration+' hari')+hero()+`<div class="card plan"><div class="plan-title">Pelan bacaan <small>${30-count()} juzuk lagi</small></div>${plan.map((a,i)=>{const n=a.filter(j=>s.j[j]).length;return `<div class="day row ${!a.length?'reserve':n===a.length?'complete':i===day?'today':''}"><div><strong class="date-chip">${dates[i]}</strong><span class="day-caption">${a.length?n+' / '+a.length+' juzuk':'Ulang kaji'}</span></div><div class="wrap">${a.map(j=>`<button id="juz-${j}" aria-label="Juzuk ${j}" aria-pressed="${!!s.j[j]}" class="${s.j[j]?'on':''}" onclick="toggle('j',${j});document.getElementById('juz-${j}').focus({preventScroll:true})">${j}</button>`).join('')}</div></div>`}).join('')}</div><p class="muted">Tandakan setiap juzuk yang selesai dibaca. Rekod Ibadah akan dikemas kini secara automatik.</p><div class="card keepsake"><div class="seal"><svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor"><rect x="10" y="10" width="40" height="40" rx="4"/><rect x="10" y="10" width="40" height="40" rx="4" transform="rotate(45 30 30)"/><circle cx="30" cy="30" r="18" fill="#174534"/><path stroke="#eed5a1" stroke-width="1.6" d="M30 25q-5-4-11-3v15q6-1 11 3 5-4 11-3V22q-6-1-11 3v15"/></svg><small>KHATAM AL-QURAN</small><h3>${count()===30?'Alhamdulillah, khatam!':'Catatan khatam'}</h3></div><label>Tarikh khatam<input class="field" type="date" value="${esc(s.finishDate)}" onchange="set('finishDate',this.value)"></label><label>Tempat<input class="field" value="${esc(s.finishPlace)}" oninput="set('finishPlace',this.value)"></label></div>`;}else if(tab==='doa'){h=heading('DOA PILIHAN','Himpunan Doa','Bacaan Arab dan terjemahan Bahasa Melayu.')+links([9,10,11,12,13,14])+zikrLink();}else if(tab==='journal'){h=dailyLog()+`<button class="link" onclick="go('reflection')">Muhasabah Makkah & Madinah <span>›</span></button>`;}if(tab==='reflection')h=`<div class="eyebrow muted">JURNAL PERIBADI</div><h1>Muhasabah</h1><p class="muted">Catatan dan renungan perjalanan di Makkah dan Madinah.</p><div class="card reflection-card"><h3>Makkah</h3>${field('m1','Nikmat yang paling saya syukuri')}${field('m2','Doa dan pengalaman yang menyentuh hati')}${field('m3','Amalan yang ingin diteruskan')}</div><div class="card reflection-card"><h3>Madinah</h3>${field('d1','Apa yang saya pelajari')}${field('d2','Perubahan yang ingin dibawa pulang')}</div>`;if(page===21)h=zikrView();if(page===20)h=`<button class="back" onclick="go('home')">‹ Kembali</button><h1>Tetapan & sandaran</h1>${settings()}<div class="card"><p>Rekod disimpan pada peranti ini sahaja. Eksport sebelum menukar telefon atau memadam data pelayar.</p><button onclick="exportData()">Eksport rekod</button> <button onclick="document.getElementById('import').click()">Import rekod</button><input hidden id="import" type="file" accept="application/json" onchange="importData(this)"></div>${links([18])}`;document.getElementById('app').innerHTML=h.replace('<h1>','<h1 tabindex="-1">');document.getElementById('nav').innerHTML=[['home','Utama','home'],['journal','Ibadah','check'],['quran','Al-Quran','quran'],['reflection','Muhasabah','journal'],['doa','Doa','doa']].map(([t,l,k])=>`<button class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="go('${t}')">${icon(k)}${l}</button>`).join('')
+ if(tab==='journal'&&!page){
+   const current=document.getElementById('date'+day);
+   const grid=current?.parentElement;
+   if(grid)grid.scrollTop=current.getBoundingClientRect().top-grid.getBoundingClientRect().top-(grid.clientHeight-current.offsetHeight)/2;
+ }
+}
+function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='jurnal-umrah-rekod.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(el){try{let x=JSON.parse(await el.files[0].text());if(!x||!valid(x.duration)||typeof x!=='object'||!x.j||!x.ib||!x.notes)throw Error();if(confirm('Gantikan rekod pada peranti ini?')){for(let k of Object.keys(s))if(typeof x[k]===typeof s[k]&&x[k]!==null)s[k]=x[k];rebuild();save();render()}}catch(e){alert('Fail rekod tidak sah.')}}syncQuran();render();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
+

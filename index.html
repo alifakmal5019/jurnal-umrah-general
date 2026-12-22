@@ -316,30 +316,61 @@ input[type=checkbox] { flex:none; width:21px; height:21px; accent-color:var(--gr
 #prayer-editor .row{margin-bottom:14px}
 #prayer-editor textarea{min-height:145px;line-height:1.6;resize:vertical}
 #prayer-editor label{display:block}
+#startDate{display:block;max-width:100%;min-height:46px}
+#duration-editor{max-height:90dvh;overflow:auto}
+#duration-editor h2{font-size:1.18rem}
+.journal>.row>button{font-size:.82rem;padding:7px 10px}
+.journal>button:not(.link){grid-column:1/-1;justify-self:start}
+.journal>.row h1{font-size:clamp(1.4rem,6vw,2.25rem)}
 </style></head><body><main><header class="mast"><span>JURNAL • UMRAH</span><span lang="ar" dir="rtl">مكة • المدينة</span><button class="gear" aria-label="Persediaan dan sandaran" aria-haspopup="dialog" aria-controls="options" onclick="document.getElementById('options').showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.65 2.6 2.2 1.27 2.58-.73 2 3.46-1.93 1.87v3.06l1.93 1.87-2 3.46-2.58-.73-2.2 1.27L14 22h-4l-.65-2.6-2.2-1.27-2.58.73-2-3.46 1.93-1.87v-3.06L2.57 8.6l2-3.46 2.58.73 2.2-1.27Z"/><circle cx="12" cy="12" r="3.4"/></svg></button></header><dialog id="options" aria-labelledby="options-title" onclick="if(event.target===this)this.close()"><div><div class="row"><h2 id="options-title">Persediaan &amp; sandaran</h2><button class="dismiss" aria-label="Tutup" onclick="this.closest('dialog').close()">×</button></div><button class="link" onclick="go('home',2)">Tujuan perjalanan <span>›</span></button><button class="link" onclick="go('home',3)">Perjalanan saya <span>›</span></button><button class="link" onclick="go('home',20)">Tetapan &amp; sandaran <span>›</span></button></div></dialog><div id="app"></div></main><nav class="nav" id="nav" aria-label="Navigasi jurnal"></nav><script>
 
-const key='jurnal-umrah-general-v1';let s={duration:10,selected:0,j:{},ib:{},notes:{},checks:{},counts:{},zikr:{},name:'',phone:'',finishDate:'',finishPlace:''};try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}let tab='home',page=0,day=0;let dates,plan;
+const key='jurnal-umrah-general-v1';let s={duration:10,startDate:"",selected:0,j:{},ib:{},notes:{},checks:{},counts:{},zikr:{},name:'',phone:'',finishDate:'',finishPlace:''};try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}let tab='home',page=0,day=0;let dates,plan;
 function valid(n){return Number.isInteger(n)&&n>=1&&n<=365}
+const months=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const weekdays=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const dayMs=86400000;
+let startMs;
+function dateAt(i){return new Date(startMs+i*dayMs)}
+function dateText(i,full=false){
+ const d=dateAt(i);
+ return d.getUTCDate()+' '+months[d.getUTCMonth()]+(full?' '+d.getUTCFullYear():'');
+}
+function tripRange(){
+ if(!s.startDate)return s.duration+' hari';
+ return dateText(0,true)+(s.duration>1?' – '+dateText(s.duration-1,true):'');
+}
+function todayIndex(now=Date.now()){
+ const i=Math.floor((now+3*3600000-startMs)/dayMs);
+ return i>=0&&i<s.duration?i:-1;
+}
 function rebuild(){
  if(!valid(s.duration))s.duration=10;
  day=Number.isInteger(s.selected)?Math.max(0,Math.min(s.selected,s.duration-1)):0;
- dates=Array.from({length:s.duration},(_,i)=>'Hari '+(i+1));
+ startMs=Date.parse(s.startDate+'T00:00:00Z');
+ if(typeof s.startDate!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s.startDate)||!Number.isFinite(startMs)||dateAt(0).toISOString().slice(0,10)!==s.startDate){
+   s.startDate='';startMs=NaN;
+ }
+ if(todayIndex()>=0)day=todayIndex();
+ dates=Array.from({length:s.duration},(_,i)=>s.startDate?dateText(i):'Hari '+(i+1));
  plan=dates.map(()=>[]);
  for(let j=1;j<=30;j++)plan[Math.floor((j-1)*s.duration/30)].push(j);
 }
 rebuild();
-function changeDuration(n){
+function changeDuration(n,start=s.startDate){
  if(!valid(n))return;
+ s.startDate=start;
  s.duration=n;
  rebuild();
  s.selected=day;
  save();
- go('home');
+ go(tab==='journal'?'journal':'home');
 }
-function settings(compact=false){return `<form class="card" onsubmit="changeDuration(this.elements.duration.valueAsNumber);return false">
+function settings(compact=false){return `<form class="card" onsubmit="changeDuration(this.elements.duration.valueAsNumber,this.elements.startDate.value);return false">
+ <label for="startDate">Tarikh mula (pilihan)</label>
+ <input class="field" type="date" id="startDate" name="startDate" value="${s.startDate}" min="1000-01-01" max="9998-12-31">
  <label for="duration">${compact?'Bilangan hari':'Tempoh perjalanan (hari)'}</label>
  <div class="row"><input class="field" style="width:45%" id="duration" name="duration" type="number" inputmode="numeric" min="1" max="365" required value="${s.duration}"><button class="apply">Simpan pelan</button></div>
- <p class="muted">Pelan 30 juzuk dan rekod ibadah harian akan disesuaikan dengan tempoh ini.</p>
+ <p class="muted">Tarikh ikut waktu Arab Saudi. Kosongkan tarikh mula untuk menggunakan nombor hari sahaja.</p>
  <small>Bacaan, solat dan catatan anda kekal disimpan. Jika tempoh dipendekkan, rekod hari selebihnya hanya disembunyikan.</small></form>`}
 const prayers=['Subuh','Zohor','Asar','Maghrib','Isyak','Sasaran Quran','Doa / zikir','Sedekah'];const titles={2:'Tujuan perjalanan',3:'Perjalanan saya',4:'Ihram & miqat',5:'Niat & talbiyah',6:'Tawaf',7:'Sa’i & tahallul',8:'Solat jenazah',9:'Doa Al-Quran • Keampunan',10:'Doa Al-Quran • Keluarga',11:'Doa As-Sunnah',12:'Sayyidul Istighfar',13:'Doa buat keluarga',14:'Doa buat kehidupan',18:'Rujukan & muhasabah'};const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function syncQuran(){
  plan.forEach((group,d)=>{
@@ -353,6 +384,7 @@ function save(){syncQuran();try{localStorage.setItem(key,JSON.stringify(s))}catc
  el.animate([{transform:enter?'translateY(4px)':'scale(.95)',opacity:enter ? .78 : .86},{transform:'none',opacity:1}],{duration:enter?190:160,easing:'ease-out'});
 }
 function toggle(k,i){s[k][i]=!s[k][i];save();render();if(k==='j')feedback('juz-'+i)}function go(t,p=0){
+  if(t==='journal'&&tab!=='journal'&&todayIndex()>=0)day=todayIndex();
   const menu=document.getElementById('options');
   if(menu.open)menu.close();
   const changed=tab!==t||page!==p;
@@ -434,7 +466,7 @@ function zikrLink(){
 function marks(d){return prayers.slice(0,5).map((_,i)=>!!s.ib[d+'-'+i])}
 function total(d){return marks(d).filter(Boolean).length}
 function dots(d){return marks(d).map(v=>'<i class="'+(v?'done':'')+'"></i>').join('')}
-function dateLabel(d){return dates[d]+', '+total(d)+' daripada 5 solat ditanda'}
+function dateLabel(d){return (s.startDate?dateText(d,true):dates[d])+', '+total(d)+' daripada 5 solat ditanda'}
 function pickDay(d){day=d;s.selected=d;save();render();feedback('date'+day);document.getElementById('date'+day).focus({preventScroll:true})}
 function toggleIbadah(index,checked){
  if(index===5)plan[day].forEach(j=>{s.j[j]=checked});
@@ -458,12 +490,14 @@ function emblem(i){
  ];
  return '<svg class="emblem" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path '+(i===6?'stroke-dasharray="1 3" ':'')+'d="'+shapes[i]+'"/></svg>';
 }
+function durationDialog(){return `<dialog id="duration-editor" aria-labelledby="duration-title" onclose="this.querySelector('form').reset()"><div class="row"><h2 id="duration-title">Tarikh &amp; tempoh perjalanan</h2><button class="dismiss" aria-label="Tutup" onclick="this.closest('dialog').close()">×</button></div>${settings(true)}</dialog>`}
 function dailyLog(){
- const j=plan[day];
+ const j=plan[day], today=todayIndex();
  const row=i=>`<label class="check">${emblem(i)}<span>${prayers[i]}${i===5&&j.length?'<small>Juzuk '+j[0]+(j.length>1?' – '+j[j.length-1]:'')+'</small>':''}</span><input type="checkbox" ${s.ib[day+'-'+i]?'checked':''} onchange="toggleIbadah(${i},this.checked)"></label>`;
- return `<div class="eyebrow muted">${s.duration} HARI</div><div class="row"><h1>Rekod Ibadah</h1></div>
- <div class="days" role="group" aria-label="Hari dan rekod solat">${dates.map((d,i)=>`<button id="date${i}" onclick="pickDay(${i})" aria-pressed="${day===i}"  aria-label="${dateLabel(i)}"><small>Hari</small>${i+1}<span aria-hidden="true" class="dots">${dots(i)}</span></button>`).join('')}</div>
- <section class="log card"><header class="row"><div><small>HARI ${day+1} / ${s.duration}</small><br><strong>Solat fardu</strong></div><b id="ibadah-status" role="status" aria-label="Solat ditanda">${total(day)} / 5</b></header>${[0,1,2,3,4].map(row).join('')}</section>
+ return `<div class="eyebrow muted">${tripRange()}</div><div class="row"><h1>Rekod Ibadah</h1><button onclick="document.getElementById('duration-editor').showModal()" aria-haspopup="dialog">${s.startDate?'Ubah tarikh':'Tetapkan tarikh'}</button></div>
+ ${today>=0&&day!==today?'<button onclick="pickDay('+today+')">Hari ini</button>':''}
+ <div class="days" role="group" aria-label="Hari dan rekod solat">${dates.map((d,i)=>`<button id="date${i}" onclick="pickDay(${i})" aria-pressed="${day===i}" ${i===today?'aria-current="date"':''} aria-label="${dateLabel(i)}"><small>${s.startDate?months[dateAt(i).getUTCMonth()]:'Hari'}</small>${s.startDate?dateAt(i).getUTCDate():i+1}<span aria-hidden="true" class="dots">${dots(i)}</span></button>`).join('')}</div>
+ <section class="log card"><header class="row"><div><small>${s.startDate?weekdays[dateAt(day).getUTCDay()]+', '+dateText(day,true)+' · ':''}HARI ${day+1} / ${s.duration}</small><br><strong>Solat fardu</strong></div><b id="ibadah-status" role="status" aria-label="Solat ditanda">${total(day)} / 5</b></header>${[0,1,2,3,4].map(row).join('')}</section>
  <section class="log card"><div class="row extra"><strong>Amalan lain</strong></div>${(j.length?row(5):'<p class="muted">Hari ulang kaji Al-Quran</p>')+row(6)+row(7)}</section>
  <div class="card">${field('day'+day,'Catatan harian · '+dates[day])}</div>`
 }
@@ -520,7 +554,7 @@ function tripHeading(){
  const route=String(s.notes.route??'').trim().split(/[\r\n]/)[0].trim();
  return `<div class="trip-heading"><h1>Umrah <bdi>${esc(name||'Saya')}</bdi></h1>${route?`<p dir="auto">${esc(route)}</p>`:''}</div>`;
 }
-function render(){let h='';if(page){h=`<button class="back" onclick="go(tab)">‹ Kembali</button><h1>${titles[page]||'Persediaan'}</h1>${content[page]||''}${page===13||page===14?field('doa'+page,'Doa tambahan'):page===2?field('intent','Niat dan harapan peribadi'):page===3?'<div class="card">'+field('route','Jadual perjalanan')+'<small>Baris pertama dipaparkan di halaman utama.</small>'+field('hotel','Penginapan')+'</div>'+prep():''}`;}else if(tab==='home'){h=`<header class="home-title">${tripHeading()}<button class="duration-chip" aria-label="Edit tempoh perjalanan, ${s.duration} hari" aria-haspopup="dialog" onclick="document.getElementById('duration-editor').showModal()">${s.duration} hari<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button></header><dialog id="duration-editor" aria-labelledby="duration-title" onclose="this.querySelector('form').reset()"><div class="row"><h2 id="duration-title">Tempoh perjalanan</h2><button class="dismiss" aria-label="Tutup" onclick="this.closest('dialog').close()">×</button></div>${settings(true)}</dialog>${hero(true)}<h2>Amalan & catatan</h2><div class="grid">${tile('journal','check','Rekod Ibadah','Semak amalan harian')}${tile('quran','quran','Al-Quran','Pelan 30 juzuk')}${tile('reflection','journal','Muhasabah','Catatan Makkah & Madinah')}${tile('doa','doa','Doa','Bacaan Arab & Melayu')}</div>${zikrLink()}`;}else if(tab==='quran'){h=heading('AL-QURAN','Misi khatam','30 juzuk · '+s.duration+' hari')+hero()+`<div class="card plan"><div class="plan-title">Pelan bacaan <small>${30-count()} juzuk lagi</small></div>${plan.map((a,i)=>{const n=a.filter(j=>s.j[j]).length;return `<div class="day row ${!a.length?'reserve':n===a.length?'complete':i===day?'today':''}"><div><strong class="date-chip">${dates[i]}</strong><span class="day-caption">${a.length?n+' / '+a.length+' juzuk':'Ulang kaji'}</span></div><div class="wrap">${a.map(j=>`<button id="juz-${j}" aria-label="Juzuk ${j}" aria-pressed="${!!s.j[j]}" class="${s.j[j]?'on':''}" onclick="toggle('j',${j});document.getElementById('juz-${j}').focus({preventScroll:true})">${j}</button>`).join('')}</div></div>`}).join('')}</div><p class="muted">Tandakan setiap juzuk yang selesai dibaca. Rekod Ibadah akan dikemas kini secara automatik.</p><div class="card keepsake"><div class="seal"><svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor"><rect x="10" y="10" width="40" height="40" rx="4"/><rect x="10" y="10" width="40" height="40" rx="4" transform="rotate(45 30 30)"/><circle cx="30" cy="30" r="18" fill="#174534"/><path stroke="#eed5a1" stroke-width="1.6" d="M30 25q-5-4-11-3v15q6-1 11 3 5-4 11-3V22q-6-1-11 3v15"/></svg><small>KHATAM AL-QURAN</small><h3>${count()===30?'Alhamdulillah, khatam!':'Catatan khatam'}</h3></div><label>Tarikh khatam<input class="field" type="date" value="${esc(s.finishDate)}" onchange="set('finishDate',this.value)"></label><label>Tempat<input class="field" value="${esc(s.finishPlace)}" oninput="set('finishPlace',this.value)"></label></div>`;}else if(tab==='doa'){h=heading('DOA PILIHAN','Himpunan Doa','Bacaan Arab dan terjemahan Bahasa Melayu.')+prayerShelf()+links([9,10,11,12,13,14])+zikrLink();}else if(tab==='journal'){h=dailyLog()+`<button class="link" onclick="go('reflection')">Muhasabah Makkah & Madinah <span>›</span></button>`;}if(tab==='reflection')h=`<div class="eyebrow muted">JURNAL PERIBADI</div><h1>Muhasabah</h1><p class="muted">Catatan dan renungan perjalanan di Makkah dan Madinah.</p><div class="card reflection-card"><h3>Makkah</h3>${field('m1','Nikmat yang paling saya syukuri')}${field('m2','Doa dan pengalaman yang menyentuh hati')}${field('m3','Amalan yang ingin diteruskan')}</div><div class="card reflection-card"><h3>Madinah</h3>${field('d1','Apa yang saya pelajari')}${field('d2','Perubahan yang ingin dibawa pulang')}</div>`;if(page===21)h=zikrView();if(page===20)h=`<button class="back" onclick="go('home')">‹ Kembali</button><h1>Tetapan & sandaran</h1>${settings()}<div class="card"><p>Rekod disimpan pada peranti ini sahaja. Eksport sebelum menukar telefon atau memadam data pelayar.</p><button onclick="exportData()">Eksport rekod</button> <button onclick="document.getElementById('import').click()">Import rekod</button><input hidden id="import" type="file" accept="application/json" onchange="importData(this)"></div>${links([18])}`;document.getElementById('app').className=page?'detail':tab;
+function render(){let h='';if(page){h=`<button class="back" onclick="go(tab)">‹ Kembali</button><h1>${titles[page]||'Persediaan'}</h1>${content[page]||''}${page===13||page===14?field('doa'+page,'Doa tambahan'):page===2?field('intent','Niat dan harapan peribadi'):page===3?'<div class="card">'+field('route','Jadual perjalanan')+'<small>Baris pertama dipaparkan di halaman utama.</small>'+field('hotel','Penginapan')+'</div>'+prep():''}`;}else if(tab==='home'){h=`<header class="home-title">${tripHeading()}<button class="duration-chip" aria-label="Edit tarikh dan tempoh perjalanan, ${s.duration} hari" aria-haspopup="dialog" onclick="document.getElementById('duration-editor').showModal()">${s.duration} hari<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button></header>${durationDialog()}${hero(true)}<h2>Amalan & catatan</h2><div class="grid">${tile('journal','check','Rekod Ibadah','Semak amalan harian')}${tile('quran','quran','Al-Quran','Pelan 30 juzuk')}${tile('reflection','journal','Muhasabah','Catatan Makkah & Madinah')}${tile('doa','doa','Doa','Bacaan Arab & Melayu')}</div>${zikrLink()}`;}else if(tab==='quran'){h=heading('AL-QURAN','Misi khatam','30 juzuk · '+tripRange())+hero()+`<div class="card plan"><div class="plan-title">Pelan bacaan <small>${30-count()} juzuk lagi</small></div>${plan.map((a,i)=>{const n=a.filter(j=>s.j[j]).length;return `<div class="day row ${!a.length?'reserve':n===a.length?'complete':i===(s.startDate?todayIndex():day)?'today':''}"><div><strong class="date-chip">${dates[i]}</strong><span class="day-caption">${a.length?n+' / '+a.length+' juzuk':'Ulang kaji'}</span></div><div class="wrap">${a.map(j=>`<button id="juz-${j}" aria-label="Juzuk ${j}" aria-pressed="${!!s.j[j]}" class="${s.j[j]?'on':''}" onclick="toggle('j',${j});document.getElementById('juz-${j}').focus({preventScroll:true})">${j}</button>`).join('')}</div></div>`}).join('')}</div><p class="muted">Tandakan setiap juzuk yang selesai dibaca. Rekod Ibadah akan dikemas kini secara automatik.</p><div class="card keepsake"><div class="seal"><svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor"><rect x="10" y="10" width="40" height="40" rx="4"/><rect x="10" y="10" width="40" height="40" rx="4" transform="rotate(45 30 30)"/><circle cx="30" cy="30" r="18" fill="#174534"/><path stroke="#eed5a1" stroke-width="1.6" d="M30 25q-5-4-11-3v15q6-1 11 3 5-4 11-3V22q-6-1-11 3v15"/></svg><small>KHATAM AL-QURAN</small><h3>${count()===30?'Alhamdulillah, khatam!':'Catatan khatam'}</h3></div><label>Tarikh khatam<input class="field" type="date" value="${esc(s.finishDate)}" onchange="set('finishDate',this.value)"></label><label>Tempat<input class="field" value="${esc(s.finishPlace)}" oninput="set('finishPlace',this.value)"></label></div>`;}else if(tab==='doa'){h=heading('DOA PILIHAN','Himpunan Doa','Bacaan Arab dan terjemahan Bahasa Melayu.')+prayerShelf()+links([9,10,11,12,13,14])+zikrLink();}else if(tab==='journal'){h=durationDialog()+dailyLog()+`<button class="link" onclick="go('reflection')">Muhasabah Makkah & Madinah <span>›</span></button>`;}if(tab==='reflection')h=`<div class="eyebrow muted">JURNAL PERIBADI</div><h1>Muhasabah</h1><p class="muted">Catatan dan renungan perjalanan di Makkah dan Madinah.</p><div class="card reflection-card"><h3>Makkah</h3>${field('m1','Nikmat yang paling saya syukuri')}${field('m2','Doa dan pengalaman yang menyentuh hati')}${field('m3','Amalan yang ingin diteruskan')}</div><div class="card reflection-card"><h3>Madinah</h3>${field('d1','Apa yang saya pelajari')}${field('d2','Perubahan yang ingin dibawa pulang')}</div>`;if(page===21)h=zikrView();if(page===20)h=`<button class="back" onclick="go('home')">‹ Kembali</button><h1>Tetapan & sandaran</h1>${settings()}<div class="card"><p>Rekod disimpan pada peranti ini sahaja. Eksport sebelum menukar telefon atau memadam data pelayar.</p><button onclick="exportData()">Eksport rekod</button> <button onclick="document.getElementById('import').click()">Import rekod</button><input hidden id="import" type="file" accept="application/json" onchange="importData(this)"></div>${links([18])}`;document.getElementById('app').className=page?'detail':tab;
 document.getElementById('app').innerHTML=h.replace('<h1>','<h1 tabindex="-1">');document.getElementById('nav').innerHTML=[['home','Utama','home'],['journal','Ibadah','check'],['quran','Al-Quran','quran'],['reflection','Muhasabah','journal'],['doa','Doa','doa']].map(([t,l,k])=>`<button class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="go('${t}')">${icon(k)}${l}</button>`).join('')
  if(tab==='journal'&&!page){
    const current=document.getElementById('date'+day);
@@ -528,6 +562,6 @@ document.getElementById('app').innerHTML=h.replace('<h1>','<h1 tabindex="-1">');
    if(grid)grid.scrollTop=current.getBoundingClientRect().top-grid.getBoundingClientRect().top-(grid.clientHeight-current.offsetHeight)/2;
  }
 }
-function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='jurnal-umrah-rekod.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(el){try{let x=JSON.parse(await el.files[0].text());if(!x||!valid(x.duration)||typeof x!=='object'||!x.j||!x.ib||!x.notes)throw Error();if(confirm('Gantikan rekod pada peranti ini?')){for(let k of Object.keys(s))if(typeof x[k]===typeof s[k]&&x[k]!==null)s[k]=x[k];rebuild();save();render()}}catch(e){alert('Fail rekod tidak sah.')}}syncQuran();render();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='jurnal-umrah-rekod.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(el){try{let x=JSON.parse(await el.files[0].text());if(!x||!valid(x.duration)||typeof x!=='object'||!x.j||!x.ib||!x.notes)throw Error();if(typeof x.startDate!=='string')x.startDate='';if(confirm('Gantikan rekod pada peranti ini?')){for(let k of Object.keys(s))if(typeof x[k]===typeof s[k]&&x[k]!==null)s[k]=x[k];rebuild();save();render()}}catch(e){alert('Fail rekod tidak sah.')}}syncQuran();render();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
 
